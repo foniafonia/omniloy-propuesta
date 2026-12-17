@@ -1,0 +1,32 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>Estadísticas · 10 situaciones</title>
+<style>body{font:16px/1.5 system-ui,sans-serif;background:#17110A;color:#FFFBEF;max-width:980px;margin:0 auto;padding:1.2rem}
+h1,h2{font-family:Georgia,serif}h2{margin-top:2rem;border-bottom:1px solid #FEC70655}
+.fila{display:flex;gap:.6rem;align-items:center;margin:.2rem 0}.fila b{min-width:9rem}.barra{height:14px;background:#FEC706;border-radius:7px;min-width:2px}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.6rem}.n{background:#1E170E;border:1.5px solid #FEC706;border-radius:12px;padding:.7rem}.n span{display:block;font-size:2rem;font-family:Georgia,serif;color:#FEC706}
+.mapa{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;width:min(100%,300px);margin:.3rem 0 1rem}.mapa i{aspect-ratio:2/1;border-radius:3px;display:flex;align-items:center;justify-content:center;font:12px monospace;font-style:normal;color:#17110A}
+small{opacity:.7}</style></head><body>
+<h1>10 situaciones · estadísticas</h1><p><small>Anónimo: solo cantidades. Se actualiza al abrir la página.</small></p>
+<div id="app">Cargando…</div>
+<script>
+var NS='foniafonia-omniloy',G='https://abacus.jasoncameron.dev/get/'+NS+'/';
+function v(k){return fetch(G+k).then(function(r){return r.ok?r.json():{value:0}}).then(function(j){return j.value||0}).catch(function(){return 0})}
+function fila(n,x,max){return '<div class="fila"><b>'+n+'</b><div class="barra" style="width:'+Math.round(x/Math.max(1,max)*60)+'%"></div> '+x+'</div>'}
+async function bloque(t,ks,pre){var vs=await Promise.all(ks.map(v)),m=Math.max.apply(null,vs.concat([1]));return '<h2>'+t+'</h2>'+ks.map(function(k,i){return fila(k.replace(pre||'',''),vs[i],m)}).join('')}
+(async function(){
+ var S=[];for(var i=1;i<=10;i++)S.push('situacion_'+i);
+ var tops=await Promise.all(['visitas','nuevo','vuelve','t_30','t_60','t_120','t_300','ev_portfolio'].map(v));
+ var h='<div class="nums">'+['Visitas','Nuevas','Vuelven','30 s','1 min','2 min','5 min','Clic portfolio'].map(function(n,i){return '<div class="n"><span>'+tops[i]+'</span>'+n+'</div>'}).join('')+'</div>';
+ h+=await bloque('Dónde se paran (secciones alcanzadas)',['paso_portada'].concat(S.map(function(s){return 'paso_'+s}),['paso_cierre']),'paso_');
+ h+=await bloque('Demos pulsadas',S.map(function(s,i){return 'ev_demo_'+(i+1)}),'ev_');
+ h+=await bloque('Dispositivo',['d_movil','d_tableta','d_ordenador'],'d_');
+ h+=await bloque('Canal de entrada',['c_directo','c_omniloy','c_li','c_lucas','c_mail'],'c_');
+ h+=await bloque('Región (zona horaria)',['tz_europe_madrid','tz_atlantic_canary','tz_africa_ceuta','tz_america_mexico_city','tz_america_bogota','tz_america_argentina_buenos_aires'],'tz_');
+ h+='<h2>Mapa de calor (clics por zona dentro de cada sección)</h2>';
+ var secs=['portada'].concat(S,['cierre']);
+ for(var s=0;s<secs.length;s++){var ks=[];for(var y=0;y<4;y++)for(var x=0;x<5;x++)ks.push('h_'+secs[s]+'_'+x+'_'+y);
+  var vs=await Promise.all(ks.map(v)),m=Math.max.apply(null,vs.concat([1]));
+  h+='<b>'+secs[s]+'</b><div class="mapa">'+vs.map(function(n){var a=n/m;return '<i style="background:rgba(254,199,6,'+(0.08+a*0.92).toFixed(2)+')">'+(n||'')+'</i>'}).join('')+'</div>';}
+ document.getElementById('app').innerHTML=h;
+})();
+</script></body></html>
